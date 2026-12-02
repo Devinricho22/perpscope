@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PerpScope — Solana Prediction Market Terminal + Agent</title>
+<style>
+  :root { --bg:#0b0e14; --card:#141926; --line:#232b3d; --txt:#e6eaf2; --dim:#8b94a7;
+          --green:#2ecc71; --red:#e74c3c; --acc:#9945ff; --acc2:#14f195; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.5 system-ui, sans-serif; }
+  header { padding:18px 20px 6px; display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; }
+  h1 { font-size:22px; margin:0; } h1 span { color:var(--acc2); }
+  .sub { color:var(--dim); font-size:13px; }
+  main { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; padding:14px 20px 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card h2 { margin:0 0 10px; font-size:15px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); }
+  .price { font-size:34px; font-weight:700; }
+  .up { color:var(--green); } .down { color:var(--red); }
+  .bar { height:14px; border-radius:7px; overflow:hidden; display:flex; margin:8px 0; }
+  .bar .y { background:var(--green); } .bar .n { background:var(--red); }
+  button { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:9px 14px; cursor:pointer; font-weight:600; }
+  button.no { background:var(--red); } button.ghost { background:transparent; border:1px solid var(--line); color:var(--txt); }
+  button:disabled { opacity:.45; cursor:default; }
+  input { background:#0d1119; border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:8px; width:110px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .log { font:12px/1.6 ui-monospace, monospace; max-height:230px; overflow:auto; white-space:pre-wrap; }
+  .kv { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px dashed #1d2434; }
+  .kv b { font-weight:600; }
+  .badge { font-size:11px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--dim); }
+  .badge.live { color:var(--acc2); border-color:var(--acc2); }
+  footer { padding:0 20px 20px; color:var(--dim); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Perp<span>Scope</span></h1>
+  <div class="sub">Prediction-market terminal for Solana with a risk-railed trading agent — LMSR market maker, live SOL feed, devnet-anchored rounds.</div>
+</header>
+<main>
+  <section class="card">
+    <h2>SOL / USD <span id="feedBadge" class="badge">connecting…</span></h2>
+    <div class="price" id="price">—</div>
+    <div class="sub">Solana devnet slot: <span id="slot">—</span></div>
+    <h2 style="margin-top:16px">Current market</h2>
+    <div id="question" style="font-size:17px;font-weight:600">—</div>
+    <div class="bar"><div class="y" id="barYes" style="width:50%"></div><div class="n" id="barNo" style="width:50%"></div></div>
+    <div class="row"><span>YES <b id="pYes">50.0¢</b></span><span>NO <b id="pNo">50.0¢</b></span><span class="sub" id="countdown"></span></div>
+    <h2 style="margin-top:16px">Trade (paper pUSD)</h2>
+    <div class="row">
+      <input id="amount" type="number" min="1" value="25">
+      <button id="buyYes">Buy YES</button>
+      <button id="buyNo" class="no">Buy NO</button>
+    </div>
+    <div class="sub" id="quote"></div>
+  </section>
+
+  <section class="card">
+    <h2>Portfolio</h2>
+    <div class="kv"><span>Bankroll</span><b id="bankroll">—</b></div>
+    <div class="kv"><span>YES shares (this round)</span><b id="posYes">0</b></div>
+    <div class="kv"><span>NO shares (this round)</span><b id="posNo">0</b></div>
+    <div class="kv"><span>Rounds played</span><b id="rounds">0</b></div>
+    <div class="kv"><span>Realized P&amp;L</span><b id="pnl">0.00</b></div>
+    <div class="row" style="margin-top:10px"><button id="reset" class="ghost">Reset paper account</button></div>
+    <h2 style="margin-top:16px">Settlement log</h2>
+    <div class="log" id="settleLog">No rounds settled yet.</div>
+  </section>
+
+  <section class="card">
+    <h2>Agent <span id="agentBadge" class="badge">off</span></h2>
+    <div class="sub">Momentum fair-value model (dual-MA, logistic) trading the same LMSR market.
+      Rails: ≤10% position, ≤5% per trade, ≥5 pts edge, 20s cooldown, ≤12 trades/hour.</div>
+    <div class="row" style="margin:10px 0">
+      <button id="agentToggle">Start agent</button>
+      <span class="sub">Agent bankroll is shared with yours — it trades your paper account.</span>
+    </div>
+    <div class="log" id="agentLog">Agent idle.</div>
+  </section>
+</main>
+<footer>Paper trading only — no real funds. Prices: CoinGecko public API; round state anchored to the Solana devnet slot shown above. Built for the Solana Perps &amp; Prediction Markets Hackathon.</footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
